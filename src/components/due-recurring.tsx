@@ -18,15 +18,14 @@ import {
 } from "@/components/ui/dialog";
 import type { Recurring, TransactionInput } from "@/lib/api";
 import { formatDay, formatMoney } from "@/lib/format";
-import { defaultMonth, recurringDate, toMonth } from "@/lib/month";
+import { defaultMonth, recurringDate, shiftMonth } from "@/lib/month";
 import { queries, useLists } from "@/lib/queries";
 
 export function DueRecurring({ month }: { month: string }) {
 	const { accounts } = useLists();
 	const [preset, setPreset] = useState<TransactionInput | null>(null);
-	const now = toMonth(new Date());
 	const open = month === defaultMonth();
-	const months = open ? [now, month] : [month];
+	const months = open ? [month, shiftMonth(month, 1)] : [month];
 	const due = useSuspenseQueries({ queries: months.map(queries.due) });
 
 	const toPreset = (r: Recurring, month: string): TransactionInput => ({
@@ -43,10 +42,10 @@ export function DueRecurring({ month }: { month: string }) {
 		account_id: r.account_id,
 		recurring_id: r.id,
 	});
-	// the open month lists what gets charged by the end of this calendar month
+	// the current month also lists card charges that count toward next month
 	const items = months
 		.flatMap((m, i) => due[i].data.map((r) => ({ r, p: toPreset(r, m) })))
-		.filter(({ p }) => !open || p.date.slice(0, 7) <= now)
+		.filter(({ p }) => !open || p.date.slice(0, 7) <= month)
 		.sort((a, b) => a.p.date.localeCompare(b.p.date));
 	if (items.length === 0) return null;
 

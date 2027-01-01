@@ -22,7 +22,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
-import type { CategoryTotal } from "@/lib/api";
+import type { CategoryTotal, Recurring } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import {
 	defaultMonth,
@@ -46,9 +46,14 @@ export const Route = createFileRoute("/")({
 function MonthPage() {
 	const { month } = Route.useLoaderDeps();
 	const { data: summary } = useSuspenseQuery(queries.summary(month));
+	const { data: due } = useSuspenseQuery(queries.due(month));
 	const { data: insights } = useSuspenseQuery(queries.insights(month));
 	const [planning, setPlanning] = useState<CategoryTotal | null>(null);
-	const left = summary.income - summary.expenses;
+	const dueTotal = (type: Recurring["type"]) =>
+		due.filter((r) => r.type === type).reduce((sum, r) => sum + r.amount, 0);
+	const dueIn = dueTotal("income");
+	const dueOut = dueTotal("expense");
+	const left = summary.income + dueIn - summary.expenses - dueOut;
 	return (
 		<div className="space-y-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
@@ -71,7 +76,11 @@ function MonthPage() {
 				<Stat
 					label="Left this month"
 					value={left}
-					note={`Planned ${formatMoney(summary.planned_income - summary.planned_expenses)}`}
+					note={
+						due.length
+							? `Counts ${formatMoney(dueIn)} in and ${formatMoney(dueOut)} out still due`
+							: `Planned ${formatMoney(summary.planned_income - summary.planned_expenses)}`
+					}
 					signed
 					className="col-span-2 lg:col-span-1"
 				/>

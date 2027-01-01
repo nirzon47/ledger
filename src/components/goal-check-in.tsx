@@ -9,12 +9,10 @@ import {
 } from "@/components/ui/card";
 import { formatMoney } from "@/lib/format";
 import { corpusAtMonth, currentCorpus, whenLabel } from "@/lib/goals";
-import { defaultMonth, monthLabel, toMonth } from "@/lib/month";
+import { defaultMonth, monthLabel } from "@/lib/month";
 import { queries } from "@/lib/queries";
 
-export function GoalCheckIn({ month: viewed }: { month: string }) {
-	const now = toMonth(new Date());
-	const month = viewed === defaultMonth() ? now : viewed;
+export function GoalCheckIn({ month }: { month: string }) {
 	const { data: plan } = useSuspenseQuery(queries.plan);
 	const { data: goals } = useSuspenseQuery(queries.goals);
 	const { data: events } = useSuspenseQuery(queries.corpus);
@@ -22,7 +20,7 @@ export function GoalCheckIn({ month: viewed }: { month: string }) {
 	const next = goals.find((g) => !g.done && g.target_month >= month);
 	if (!row && !next) return null;
 
-	const held = month <= now ? corpusAtMonth(events, month) : null;
+	const held = month <= defaultMonth() ? corpusAtMonth(events, month) : null;
 	const total = currentCorpus(events);
 	const outflows = row
 		? [

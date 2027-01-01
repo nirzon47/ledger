@@ -111,7 +111,7 @@ export async function trendsFacts(db: D1Database, from: string, to: string) {
 			.prepare("SELECT id, name, type, fixed, savings FROM categories")
 			.all<Category>(),
 	]);
-	const open = shiftMonth(today().month, 1);
+	const open = today().month;
 	const sum = (match: (r: (typeof rows)[number]) => boolean) =>
 		rows.filter(match).reduce((total, r) => total + r.total, 0);
 	const months = [...new Set(rows.map((r) => r.month))].sort();

@@ -108,11 +108,10 @@ export const queries = {
 export const instant = { revalidateIfStale: true } as const;
 
 export function ensureMonth(month: string) {
-	const previous = shiftMonth(month, -1);
+	const next = shiftMonth(month, 1);
 	return Promise.all([
-		queryClient.ensureQueryData({ ...queries.summary(previous), ...instant }),
-		queryClient.ensureQueryData({ ...queries.due(previous), ...instant }),
-		queryClient.ensureQueryData({ ...queries.recurring, ...instant }),
+		queryClient.ensureQueryData({ ...queries.summary(next), ...instant }),
+		queryClient.ensureQueryData({ ...queries.due(next), ...instant }),
 		queryClient.ensureQueryData({ ...queries.summary(month), ...instant }),
 		queryClient.ensureQueryData({ ...queries.due(month), ...instant }),
 		queryClient.ensureQueryData({ ...queries.insights(month), ...instant }),

@@ -43,7 +43,7 @@ export const neighbours = (month: string) => [
 ];
 
 export function defaultMonth() {
-	return shiftMonth(toMonth(new Date()), 1);
+	return toMonth(new Date());
 }
 
 export function monthsEnding(end: string, count: number) {
