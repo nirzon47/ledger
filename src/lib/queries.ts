@@ -19,7 +19,7 @@ import {
 	type Transaction,
 	type TrendRow,
 } from "./api";
-import { defaultMonth, monthsEnding, toMonth } from "./month";
+import { defaultMonth, monthsEnding, shiftMonth, toMonth } from "./month";
 
 export const queryClient = new QueryClient({
 	defaultOptions: { queries: { staleTime: 60_000 } },
@@ -108,7 +108,11 @@ export const queries = {
 export const instant = { revalidateIfStale: true } as const;
 
 export function ensureMonth(month: string) {
+	const previous = shiftMonth(month, -1);
 	return Promise.all([
+		queryClient.ensureQueryData({ ...queries.summary(previous), ...instant }),
+		queryClient.ensureQueryData({ ...queries.due(previous), ...instant }),
+		queryClient.ensureQueryData({ ...queries.recurring, ...instant }),
 		queryClient.ensureQueryData({ ...queries.summary(month), ...instant }),
 		queryClient.ensureQueryData({ ...queries.due(month), ...instant }),
 		queryClient.ensureQueryData({ ...queries.insights(month), ...instant }),

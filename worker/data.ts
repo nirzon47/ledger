@@ -186,8 +186,9 @@ export async function getInsights(db: D1Database, month: string) {
 			.all<Insights["top_descriptions"][number]>(),
 		db
 			.prepare(
-				`SELECT id, description, amount FROM recurring
-				WHERE type = 'expense' ORDER BY amount DESC`,
+				`SELECT r.id, r.description, r.amount FROM recurring r
+				JOIN categories c ON c.id = r.category_id
+				WHERE r.type = 'expense' AND c.savings = 0 ORDER BY r.amount DESC`,
 			)
 			.all<Insights["recurring"][number]>(),
 	]);

@@ -1,3 +1,4 @@
+import { useSuspenseQueries } from "@tanstack/react-query";
 import { PlusIcon } from "lucide-react";
 import { useState } from "react";
 import { TransactionForm } from "@/components/transaction-form";
@@ -17,17 +18,18 @@ import {
 } from "@/components/ui/dialog";
 import type { Recurring, TransactionInput } from "@/lib/api";
 import { formatDay, formatMoney } from "@/lib/format";
-import { recurringDate } from "@/lib/month";
-import { useLists } from "@/lib/queries";
+import { defaultMonth, recurringDate, toMonth } from "@/lib/month";
+import { queries, useLists } from "@/lib/queries";
 
-type Props = { month: string; items: Recurring[] };
-
-export function DueRecurring({ month, items }: Props) {
+export function DueRecurring({ month }: { month: string }) {
 	const { accounts } = useLists();
 	const [preset, setPreset] = useState<TransactionInput | null>(null);
-	if (items.length === 0) return null;
+	const now = toMonth(new Date());
+	const open = month === defaultMonth();
+	const months = open ? [now, month] : [month];
+	const due = useSuspenseQueries({ queries: months.map(queries.due) });
 
-	const toPreset = (r: Recurring): TransactionInput => ({
+	const toPreset = (r: Recurring, month: string): TransactionInput => ({
 		type: r.type,
 		date: recurringDate(
 			month,
@@ -41,6 +43,12 @@ export function DueRecurring({ month, items }: Props) {
 		account_id: r.account_id,
 		recurring_id: r.id,
 	});
+	// the open month lists what gets charged by the end of this calendar month
+	const items = months
+		.flatMap((m, i) => due[i].data.map((r) => ({ r, p: toPreset(r, m) })))
+		.filter(({ p }) => !open || p.date.slice(0, 7) <= now)
+		.sort((a, b) => a.p.date.localeCompare(b.p.date));
+	if (items.length === 0) return null;
 
 	return (
 		<>
@@ -48,16 +56,15 @@ export function DueRecurring({ month, items }: Props) {
 				<CardHeader>
 					<CardTitle>Recurring due</CardTitle>
 					<CardDescription>
-						Not added for this month yet. Review each before saving.
+						Not added yet. Review each before saving.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<ul className="divide-y">
-						{items.map((r) => {
-							const p = toPreset(r);
+						{items.map(({ r, p }) => {
 							return (
 								<li
-									key={r.id}
+									key={`${p.budget_month}-${r.id}`}
 									className="flex items-center justify-between gap-3 py-2 text-sm"
 								>
 									<span className="min-w-0">

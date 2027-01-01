@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { AiSummaryCard } from "@/components/ai-summary-card";
+import { AtAGlance } from "@/components/at-a-glance";
 import { BudgetForm } from "@/components/budget-form";
 import { DueRecurring } from "@/components/due-recurring";
 import { GoalCheckIn } from "@/components/goal-check-in";
@@ -45,7 +46,6 @@ export const Route = createFileRoute("/")({
 function MonthPage() {
 	const { month } = Route.useLoaderDeps();
 	const { data: summary } = useSuspenseQuery(queries.summary(month));
-	const { data: due } = useSuspenseQuery(queries.due(month));
 	const { data: insights } = useSuspenseQuery(queries.insights(month));
 	const [planning, setPlanning] = useState<CategoryTotal | null>(null);
 	const left = summary.income - summary.expenses;
@@ -55,6 +55,7 @@ function MonthPage() {
 				<h1 className="text-2xl font-semibold">Month</h1>
 				<MonthSwitcher month={month} />
 			</div>
+			{month === defaultMonth() && <AtAGlance month={month} />}
 			<AiSummaryCard query={queries.aiMonth(month)} />
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
 				<Stat
@@ -76,7 +77,7 @@ function MonthPage() {
 				/>
 			</div>
 			<GoalCheckIn month={month} />
-			<DueRecurring month={month} items={due} />
+			<DueRecurring month={month} />
 			<MonthCharts month={month} summary={summary} />
 			<SpendLess insights={insights} />
 			<div className="grid gap-4 lg:grid-cols-2">
