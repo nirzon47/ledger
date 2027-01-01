@@ -7,7 +7,7 @@ import { daysInMonth, shiftMonth, shortMonth, toMonth } from "@/lib/month";
 import { queries } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-// categorical slot 1 for this cycle; de-emphasis grey for the last one
+// categorical slot 1 for this month; de-emphasis grey for the last one
 const THIS = "#3987e5";
 const LAST = "#898781";
 
@@ -22,21 +22,20 @@ function cumulative(list: DayTotal[], upTo: number) {
 }
 
 export function PaceChart({ month }: { month: string }) {
-	const { data: pace } = useSuspenseQuery(queries.pace(month));
+	const { data: pace } = useSuspenseQuery(queries.pace(shiftMonth(month, 1)));
 	const [hover, setHover] = useState<number | null>(null);
 
-	const cycle = shiftMonth(month, -1);
-	const lastCycle = shiftMonth(cycle, -1);
-	const days = daysInMonth(cycle);
+	const lastMonth = shiftMonth(month, -1);
+	const days = daysInMonth(month);
 	const now = toMonth(new Date());
-	const today = cycle === now ? new Date().getDate() : cycle < now ? days : 0;
+	const today = month === now ? new Date().getDate() : month < now ? days : 0;
 	const current = cumulative(pace.current, today);
 	const previous = cumulative(pace.previous, days);
 
 	if (!pace.current.length && !pace.previous.length) {
 		return (
 			<p className="py-6 text-center text-sm text-muted-foreground">
-				No card-cycle spends to compare for this month.
+				No card spends to compare for this month.
 			</p>
 		);
 	}
@@ -55,7 +54,7 @@ export function PaceChart({ month }: { month: string }) {
 			<ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
 				<li className="flex items-center gap-1.5">
 					<span className="h-0.5 w-3" style={{ backgroundColor: THIS }} />
-					This cycle ({shortMonth(cycle)}):{" "}
+					This month ({shortMonth(month)}):{" "}
 					<span className="font-medium tabular-nums">
 						{formatMoney(current.at(-1) ?? 0)}
 					</span>
@@ -63,7 +62,7 @@ export function PaceChart({ month }: { month: string }) {
 				</li>
 				<li className="flex items-center gap-1.5 text-muted-foreground">
 					<span className="h-0.5 w-3" style={{ backgroundColor: LAST }} />
-					Last ({shortMonth(lastCycle)}):{" "}
+					Last month ({shortMonth(lastMonth)}):{" "}
 					<span className="tabular-nums">
 						{today < days && current.length > 0
 							? `${formatMoney(sameDay)} by day ${current.length}, ${formatMoney(previous.at(-1) ?? 0)} total`
@@ -87,7 +86,7 @@ export function PaceChart({ month }: { month: string }) {
 					<div
 						className="relative h-40"
 						role="img"
-						aria-label="Cumulative card-cycle spending, this cycle against last"
+						aria-label="Cumulative card spending, this month against last"
 						onPointerMove={(e) => {
 							const box = e.currentTarget.getBoundingClientRect();
 							const i = Math.round(
@@ -104,7 +103,7 @@ export function PaceChart({ month }: { month: string }) {
 								style={{ bottom: `${(t / max) * 100}%` }}
 							/>
 						))}
-						{cycle === now && (
+						{month === now && (
 							<div
 								className="absolute inset-y-0 border-l border-muted-foreground/40"
 								style={{ left: `${x(today - 1)}%` }}
@@ -166,7 +165,7 @@ export function PaceChart({ month }: { month: string }) {
 									<p className="mb-1 text-muted-foreground">
 										By{" "}
 										{formatDay(
-											`${cycle}-${String(hover + 1).padStart(2, "0")}`,
+											`${month}-${String(hover + 1).padStart(2, "0")}`,
 										)}
 									</p>
 									{hover < current.length && (
@@ -178,7 +177,7 @@ export function PaceChart({ month }: { month: string }) {
 											<span className="font-semibold tabular-nums">
 												{formatMoney(current[hover])}
 											</span>
-											<span className="text-muted-foreground">this cycle</span>
+											<span className="text-muted-foreground">this month</span>
 										</p>
 									)}
 									<p className="flex items-center gap-1.5">
@@ -189,7 +188,7 @@ export function PaceChart({ month }: { month: string }) {
 										<span className="font-semibold tabular-nums">
 											{formatMoney(previous[hover] ?? 0)}
 										</span>
-										<span className="text-muted-foreground">last cycle</span>
+										<span className="text-muted-foreground">last month</span>
 									</p>
 								</div>
 							</>

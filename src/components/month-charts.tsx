@@ -23,7 +23,7 @@ export function MonthCharts({ month, summary }: Props) {
 		<div className="grid gap-4 lg:grid-cols-2">
 			<ChartCard
 				title="Spending pace"
-				description="Card-cycle spends, this cycle against the last"
+				description="Card spends made this month against last month"
 				className="lg:col-span-2"
 			>
 				<PaceChart month={month} />

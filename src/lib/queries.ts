@@ -115,7 +115,7 @@ export function ensureMonth(month: string) {
 		queryClient.ensureQueryData({ ...queries.summary(month), ...instant }),
 		queryClient.ensureQueryData({ ...queries.due(month), ...instant }),
 		queryClient.ensureQueryData({ ...queries.insights(month), ...instant }),
-		queryClient.ensureQueryData({ ...queries.pace(month), ...instant }),
+		queryClient.ensureQueryData({ ...queries.pace(next), ...instant }),
 		queryClient.ensureQueryData({ ...queries.plan, ...instant }),
 		queryClient.ensureQueryData({ ...queries.goals, ...instant }),
 		queryClient.ensureQueryData({ ...queries.corpus, ...instant }),
@@ -127,7 +127,7 @@ export function prefetchMonth(month: string) {
 		queryClient.prefetchQuery(queries.summary(month)),
 		queryClient.prefetchQuery(queries.due(month)),
 		queryClient.prefetchQuery(queries.insights(month)),
-		queryClient.prefetchQuery(queries.pace(month)),
+		queryClient.prefetchQuery(queries.pace(shiftMonth(month, 1))),
 	]);
 }
 
