@@ -96,9 +96,6 @@ export async function getCorpusEvents(db: D1Database) {
 				SELECT t.id, 'saving', t.date, t.amount, t.description, 0
 				FROM transactions t JOIN categories c ON c.id = t.category_id
 				WHERE c.savings = 1 AND t.type = 'expense' AND t.date > ?1
-				UNION ALL
-				SELECT id, 'milestone', done_on, -amount, name, 0
-				FROM goals WHERE done = 1 AND done_on > ?1
 			)
 			ORDER BY date, rank, id`,
 		)

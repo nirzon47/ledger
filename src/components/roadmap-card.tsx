@@ -20,14 +20,13 @@ import {
 import type { PlanRow } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { corpusAtMonth } from "@/lib/goals";
-import { defaultMonth, monthLabel, shiftMonth, toMonth } from "@/lib/month";
+import { monthLabel, shiftMonth, toMonth } from "@/lib/month";
 import { queries } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export function RoadmapCard() {
 	const { data: plan } = useSuspenseQuery(queries.plan);
 	const { data: events } = useSuspenseQuery(queries.corpus);
-	const open = defaultMonth();
 	const now = toMonth(new Date());
 	const [editing, setEditing] = useState<PlanRow | "new" | null>(null);
 	const last = plan.at(-1)?.month;
@@ -60,7 +59,7 @@ export function RoadmapCard() {
 									row={p}
 									now={now}
 									corpus={
-										p.month <= open ? corpusAtMonth(events, p.month) : null
+										p.month <= now ? corpusAtMonth(events, p.month) : null
 									}
 									onEdit={() => setEditing(p)}
 								/>
@@ -85,7 +84,7 @@ export function RoadmapCard() {
 						<PlanForm
 							key={editing === "new" ? "new" : editing.month}
 							initial={editing === "new" ? undefined : editing}
-							suggestedMonth={last ? shiftMonth(last, 1) : defaultMonth()}
+							suggestedMonth={last ? shiftMonth(last, 1) : now}
 							taken={plan.map((p) => p.month)}
 							onDone={() => setEditing(null)}
 						/>

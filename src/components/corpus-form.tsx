@@ -88,8 +88,8 @@ export function CorpusForm({ kind, onDone }: Props) {
 					/>
 					<FieldDescription>
 						{kind === "set"
-							? "Replaces the running total from this date. Later savings and milestones still count on top."
-							: "For money moved in or out that isn't a Wealth entry or a milestone."}
+							? "Replaces the running total from this date. Later savings still count on top."
+							: "For money you take out, like paying for a milestone, or add yourself. Savings entries are already counted."}
 					</FieldDescription>
 				</Field>
 				{error && <FieldError>{error}</FieldError>}

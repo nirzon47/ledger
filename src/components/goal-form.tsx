@@ -3,6 +3,7 @@ import { AmountInput } from "@/components/amount-input";
 import { FormActions, MonthStepper, Segmented } from "@/components/form-parts";
 import {
 	Field,
+	FieldDescription,
 	FieldError,
 	FieldGroup,
 	FieldLabel,
@@ -12,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { api, type Goal, type GoalInput } from "@/lib/api";
 import { toPaise } from "@/lib/calc";
 import { confirmWithHaptic } from "@/lib/haptics";
-import { defaultMonth } from "@/lib/month";
+import { toMonth } from "@/lib/month";
 import { useSave } from "@/lib/use-save";
 
 const states = [
@@ -28,7 +29,9 @@ export function GoalForm({ initial, onDone }: Props) {
 	const [amount, setAmount] = useState(
 		initial ? String(initial.amount / 100) : "",
 	);
-	const [month, setMonth] = useState(initial?.target_month ?? defaultMonth());
+	const [month, setMonth] = useState(
+		initial?.target_month ?? toMonth(new Date()),
+	);
 	const [state, setState] = useState<"upcoming" | "done">(
 		initial?.done ? "done" : "upcoming",
 	);
@@ -60,6 +63,11 @@ export function GoalForm({ initial, onDone }: Props) {
 			<FieldGroup className="gap-4">
 				{initial && (
 					<Segmented value={state} options={states} onChange={setState} />
+				)}
+				{state === "done" && !initial?.done && (
+					<FieldDescription>
+						Your corpus won't change. Record the payment with Add / withdraw.
+					</FieldDescription>
 				)}
 				<Field>
 					<FieldLabel htmlFor="goal-name">Name</FieldLabel>

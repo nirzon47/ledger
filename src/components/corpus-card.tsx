@@ -20,6 +20,7 @@ import { api, type CorpusEvent } from "@/lib/api";
 import { formatDay, formatMoney } from "@/lib/format";
 import { currentCorpus } from "@/lib/goals";
 import { confirmWithHaptic } from "@/lib/haptics";
+import { today } from "@/lib/month";
 import { queries } from "@/lib/queries";
 import { useSave } from "@/lib/use-save";
 import { cn } from "@/lib/utils";
@@ -28,7 +29,6 @@ const kindLabel: Record<CorpusEvent["kind"], string> = {
 	set: "Set to actual",
 	adjust: "Manual",
 	saving: "Saved",
-	milestone: "Milestone",
 };
 
 export function CorpusCard() {
@@ -42,11 +42,12 @@ export function CorpusCard() {
 		total = e.kind === "set" ? e.amount : total + e.amount;
 		return { ...e, total };
 	});
+	const past = events.filter((e) => e.date <= today());
 	let lastSet = -1;
-	events.forEach((e, i) => {
+	past.forEach((e, i) => {
 		if (e.kind === "set") lastSet = i;
 	});
-	const since = events.slice(lastSet + 1);
+	const since = past.slice(lastSet + 1);
 	const sum = (kind: CorpusEvent["kind"]) =>
 		since.filter((e) => e.kind === kind).reduce((s, e) => s + e.amount, 0);
 
@@ -65,9 +66,9 @@ export function CorpusCard() {
 					<CardTitle className="text-3xl">{formatMoney(corpus)}</CardTitle>
 					{lastSet >= 0 && (
 						<CardDescription className="text-xs">
-							{formatMoney(events[lastSet].amount)} on{" "}
-							{formatDay(events[lastSet].date)} · +{formatMoney(sum("saving"))}{" "}
-							saved · {formatMoney(sum("milestone"))} on milestones
+							{formatMoney(past[lastSet].amount)} on{" "}
+							{formatDay(past[lastSet].date)} · +{formatMoney(sum("saving"))}{" "}
+							saved
 							{sum("adjust") !== 0 && ` · ${formatMoney(sum("adjust"))} manual`}
 						</CardDescription>
 					)}
@@ -90,8 +91,8 @@ export function CorpusCard() {
 					</div>
 					{rows.length === 0 ? (
 						<p className="text-sm text-muted-foreground">
-							Set your actual corpus once to start; Wealth entries and done
-							milestones then move it automatically.
+							Set your actual corpus once to start. Savings entries then add to
+							it, and you record anything you take out.
 						</p>
 					) : (
 						<ul className="divide-y text-sm">
@@ -114,6 +115,7 @@ export function CorpusCard() {
 												)}
 												<span className="block text-xs text-muted-foreground">
 													{formatDay(r.date)} · {kindLabel[r.kind]}
+													{r.date > today() && " · upcoming"}
 												</span>
 											</span>
 											<span className="shrink-0 text-right tabular-nums">

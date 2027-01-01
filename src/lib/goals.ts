@@ -1,5 +1,5 @@
 import type { CorpusEvent } from "./api";
-import { defaultMonth, toMonth } from "./month";
+import { today, toMonth } from "./month";
 
 // replays movements up to `date`: a set resets the total, everything else adds to it
 export function corpusThrough(events: CorpusEvent[], date: string) {
@@ -11,12 +11,14 @@ export function corpusThrough(events: CorpusEvent[], date: string) {
 	return total;
 }
 
-export const corpusAtMonth = (events: CorpusEvent[], month: string) =>
-	corpusThrough(events, `${month}-31`);
+// entries dated after today don't count until their day comes
+export function corpusAtMonth(events: CorpusEvent[], month: string) {
+	const end = `${month}-31`;
+	return corpusThrough(events, end < today() ? end : today());
+}
 
-// counts entries already logged for the open month, like a savings transfer dated the 1st
 export const currentCorpus = (events: CorpusEvent[]) =>
-	corpusAtMonth(events, defaultMonth()) ?? 0;
+	corpusThrough(events, today()) ?? 0;
 
 const relative = new Intl.RelativeTimeFormat("en-IN", { numeric: "auto" });
 
@@ -28,5 +30,5 @@ export function monthsAway(month: string) {
 
 export function whenLabel(month: string) {
 	const away = monthsAway(month);
-	return away < 0 ? "overdue" : relative.format(away, "month");
+	return away < 0 ? "planned, not marked done" : relative.format(away, "month");
 }

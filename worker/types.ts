@@ -44,7 +44,7 @@ export type PlanRow = {
 
 export type CorpusEvent = {
 	id: number;
-	kind: "set" | "adjust" | "saving" | "milestone";
+	kind: "set" | "adjust" | "saving";
 	date: string;
 	amount: number;
 	label: string;
